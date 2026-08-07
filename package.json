@@ -6,7 +6,7 @@
   "description": "Reabilita — jogo de sensibilização do Just a Change",
   "scripts": {
     "dev": "vite",
-    "build": "tsc --noEmit && vite build",
+    "build": "npm run assets && tsc --noEmit && vite build",
     "preview": "vite preview",
     "assets": "node scripts/process-assets.mjs",
     "test": "node --test tests/*.test.mjs"
