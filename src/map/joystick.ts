@@ -1,3 +1,5 @@
+import { MARCA } from "../brand";
+
 // Joystick virtual invocado onde o polegar tocar (brief §5). Tolerância generosa:
 // a deslocação não pode exigir precisão fina (§16).
 
@@ -51,12 +53,12 @@ export class VirtualJoystick {
     ctx.globalAlpha = 0.35;
     ctx.beginPath();
     ctx.arc(this.ox, this.oy, RAIO, 0, Math.PI * 2);
-    ctx.fillStyle = "#000";
+    ctx.fillStyle = MARCA.verdeEscuro;
     ctx.fill();
     ctx.globalAlpha = 0.9;
     ctx.beginPath();
     ctx.arc(kx, ky, 24, 0, Math.PI * 2);
-    ctx.fillStyle = "#f4ead2";
+    ctx.fillStyle = MARCA.creme;
     ctx.fill();
     ctx.restore();
   }

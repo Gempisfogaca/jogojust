@@ -84,6 +84,29 @@ Por ordem de impacto no âmbito:
    são suposições minhas. Confirmar com a comunicação antes de publicar.
 6. **Instalação elétrica** não é patologia jogável — não tem par fotográfico (§12).
 
+## Paleta
+
+As cores são as do **Manual de Identidade Gráfica do Just a Change**, páginas 13
+(«Cores da identidade») e 14 («Cores secundárias»), à letra.
+[brand.ts](src/brand.ts) é a origem única; o `:root` do [style.css](src/style.css)
+repete os mesmos valores porque o CSS não importa TypeScript, e um teste garante
+que não divergem.
+
+A identidade governa a **interface** e os elementos que representam a instituição
+— o colete do voluntário, os marcadores, a mira, o céu. **Não** governa a matéria
+representada: reboco, telha, soalho e azulejo continuam a sair das fotografias de
+obra, como manda o brief (§11: «não inventar um estilo genérico de jogo»).
+Um telhado a verde da marca seria bonito e falso.
+
+Há um valor derivado, e só um: `TINTA_SUAVE` (`#4a637a`), o azul escuro clareado
+para texto corrido. Existe para dar hierarquia sem descer abaixo do contraste AA.
+
+Um teste verifica o contraste de cada par texto/fundo da interface. Foi ele que
+apanhou dois problemas: creme sobre o laranja da marca dá **1,95:1** e o laranja
+sobre creme dá **1,94:1** — ambos reprovam AA. Por isso o botão primário leva
+texto azul escuro a 19px/800 (texto grande, 4,3:1) e a etiqueta de zona usa o
+verde da identidade (5,99:1).
+
 ## Regra dos números
 
 `custoReal` e `custoTotal` são opcionais e só se preenchem com valores confirmados de

@@ -205,6 +205,12 @@ function mostrarRelatorioCampo() {
   relatorios.mostrarCampo(aldeia, {
     partidas: null, // preenchido pelo Supabase quando existir (brief §8)
     onPartilhar: partilhar,
+    // Sem isto o jogo fecha-se aqui: o relatório tapava o mapa e não havia saída.
+    onVoltar: () => {
+      relatorios.esconder();
+      hud.style.display = "flex";
+      mapScene?.resume();
+    },
   });
 }
 

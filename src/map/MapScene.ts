@@ -1,5 +1,6 @@
 import type { Aldeia } from "../types";
 import { VirtualJoystick } from "./joystick";
+import { MARCA } from "../brand";
 import { TILE, solidoEm, tileEm } from "./tiles";
 
 type Dir = "baixo" | "cima" | "esq" | "dir";
@@ -335,8 +336,8 @@ export class MapScene {
       telhado = "#7a6c58";
       parede = "#c8bda6";
     } else if (reparada) {
-      telhado = "#b06a4a"; // telha limpa
-      parede = "#efe7d4"; // parede caiada
+      telhado = MARCA.laranja; // telha limpa
+      parede = MARCA.creme; // parede caiada
     } else {
       telhado = "#4b4437"; // telha escura com musgo
       parede = "#8f7d63"; // reboco manchado
@@ -366,7 +367,7 @@ export class MapScene {
       // marcador discreto e constante (não intermitente), brief §5
       ctx.save();
       ctx.globalAlpha = reparada ? 0.5 : 0.95;
-      ctx.fillStyle = reparada ? "#6fbf73" : "#e2543a";
+      ctx.fillStyle = reparada ? MARCA.verdeClaro : MARCA.amarelo;
       ctx.beginPath();
       ctx.moveTo(sx, sy - 16);
       ctx.lineTo(sx + 7, sy - 4);
@@ -389,7 +390,7 @@ export class MapScene {
     ctx.fill();
     ctx.restore();
     // corpo — colete do Just a Change
-    ctx.fillStyle = "#e2543a";
+    ctx.fillStyle = MARCA.laranja;
     ctx.fillRect(sx - 9, sy - 14 + bob, 18, 20);
     // cabeça
     ctx.fillStyle = "#e8c9a0";

@@ -65,7 +65,10 @@ export class Reports {
     this.raiz.scrollTop = 0;
   }
 
-  mostrarCampo(aldeia: Aldeia, opts: { partidas?: number | null; onPartilhar: () => void }) {
+  mostrarCampo(
+    aldeia: Aldeia,
+    opts: { partidas?: number | null; onPartilhar: () => void; onVoltar: () => void },
+  ) {
     const f = aldeia.financiamento;
     let tabela = "";
     if (f) {
@@ -105,9 +108,14 @@ export class Reports {
           <button class="partilhar" data-a="partilhar">Partilhar o resultado</button>
         </div>
         ${contexto}
+        <div class="saida">
+          <button class="voltar" data-a="voltar">Voltar à aldeia</button>
+        </div>
       </div>`;
     this.raiz.querySelector<HTMLButtonElement>('[data-a="partilhar"]')
       ?.addEventListener("click", opts.onPartilhar);
+    this.raiz.querySelector<HTMLButtonElement>('[data-a="voltar"]')
+      ?.addEventListener("click", opts.onVoltar);
     this.raiz.style.display = "block";
     this.raiz.scrollTop = 0;
   }

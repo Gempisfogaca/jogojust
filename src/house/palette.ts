@@ -2,7 +2,7 @@
 // Não inventar um estilo genérico de jogo (brief §11).
 
 export const COR = {
-  ceu: 0x9cbbd6,
+  ceu: 0xabcce0, // azul claro da marca (p. 14) — o céu é o único elemento de cena que a identidade governa
   terra: 0x8a7a63,
   calcada: 0x97928a,
 

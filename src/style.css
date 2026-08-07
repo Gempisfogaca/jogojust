@@ -1,13 +1,26 @@
+/* Paleta do Just a Change — Manual de Identidade Gráfica, p. 13 e 14.
+   A origem única é src/brand.ts; um teste garante que não divergem daqui. */
 :root {
-  --fundo: #2b2620;
-  --kraft: #d8c9a8;
-  --papel: #f4ead2;
-  --tinta: #2b2620;
-  --tinta-suave: #5c5346;
-  --laranja: #e2543a;
-  --verde: #6fbf73;
-  --linha: rgba(43, 38, 32, 0.14);
-  --sombra: 0 8px 30px rgba(0, 0, 0, 0.35);
+  --verde: #036633;
+  --verde-claro: #94bd85;
+  --laranja: #f79452;
+  --amarelo: #faba42;
+  --azul: #5973a8;
+
+  --verde-escuro: #004f26;
+  --salvia: #c2d6c4;
+  --pessego: #fcc7a3;
+  --creme: #f7edd6;
+  --azul-claro: #abcce0;
+  --azul-escuro: #244563;
+
+  /* papéis na interface */
+  --fundo: var(--verde-escuro); /* ecrãs cheios: arranque e relatórios */
+  --papel: var(--creme); /* superfícies claras: sheet */
+  --tinta: var(--azul-escuro); /* texto sobre claro */
+  --tinta-suave: #4a637a; /* derivado do azul escuro, ver brand.ts */
+  --linha: rgba(36, 69, 99, 0.16);
+  --sombra: 0 8px 30px rgba(0, 44, 22, 0.4);
   --safe-b: env(safe-area-inset-bottom, 0px);
   --safe-t: env(safe-area-inset-top, 0px);
 }
@@ -60,7 +73,7 @@ body {
   z-index: 10;
 }
 .hud .pill {
-  background: rgba(43, 38, 32, 0.66);
+  background: rgba(0, 79, 38, 0.72);
   color: var(--papel);
   padding: 6px 12px;
   border-radius: 999px;
@@ -87,16 +100,20 @@ body {
 }
 .btn-primario {
   background: var(--laranja);
-  color: #fff;
+  /* Texto escuro: creme sobre o laranja da marca dá 1,95:1 e reprova AA.
+     A 19px/800 conta como texto grande, onde 3:1 basta — aqui dá 4,3:1. */
+  color: var(--azul-escuro);
+  font-size: 19px;
+  font-weight: 800;
 }
 .btn-secundario {
-  background: var(--kraft);
+  background: var(--salvia);
   color: var(--tinta);
 }
 .btn-fantasma {
   background: transparent;
   color: var(--papel);
-  border: 1.5px solid rgba(244, 234, 210, 0.55);
+  border: 1.5px solid rgba(247, 237, 214, 0.55);
 }
 
 .canto {
@@ -112,7 +129,7 @@ body {
   height: 46px;
   border-radius: 12px;
   border: none;
-  background: rgba(43, 38, 32, 0.66);
+  background: rgba(0, 79, 38, 0.72);
   color: var(--papel);
   font-size: 20px;
   cursor: pointer;
@@ -141,7 +158,7 @@ body {
   content: "";
   position: absolute;
   background: #fff;
-  box-shadow: 0 0 2px rgba(0, 0, 0, 0.6);
+  box-shadow: 0 0 2px rgba(0, 79, 38, 0.78);
 }
 .fp-mira::before {
   left: 50%;
@@ -163,7 +180,7 @@ body {
 }
 .fp-mira.on::before,
 .fp-mira.on::after {
-  background: #ffc83d;
+  background: var(--amarelo);
 }
 
 .fp-etiqueta {
@@ -171,7 +188,7 @@ body {
   left: 50%;
   top: calc(50% + 30px);
   transform: translateX(-50%);
-  background: rgba(20, 17, 13, 0.82);
+  background: rgba(0, 79, 38, 0.86);
   color: var(--papel);
   padding: 8px 14px;
   border-radius: 10px;
@@ -193,7 +210,7 @@ body {
   font-weight: 700;
   letter-spacing: 0.7px;
   text-transform: uppercase;
-  color: #ffc83d;
+  color: var(--amarelo);
 }
 .fp-etiqueta .a {
   display: block;
@@ -213,13 +230,13 @@ body {
 .fp-stick-base {
   width: 116px;
   height: 116px;
-  background: rgba(0, 0, 0, 0.22);
-  border: 1.5px solid rgba(244, 234, 210, 0.28);
+  background: rgba(0, 79, 38, 0.3);
+  border: 1.5px solid rgba(247, 237, 214, 0.32);
 }
 .fp-stick {
   width: 48px;
   height: 48px;
-  background: rgba(244, 234, 210, 0.82);
+  background: rgba(247, 237, 214, 0.88);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -264,7 +281,8 @@ body {
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.6px;
-  color: var(--laranja);
+  /* Verde da identidade, não o laranja: laranja sobre creme dá 1,94:1. */
+  color: var(--verde);
 }
 .sheet h2 {
   margin: 4px 0 10px;
@@ -278,7 +296,7 @@ body {
   color: var(--tinta-suave);
 }
 .sheet .aviso {
-  background: rgba(226, 84, 58, 0.1);
+  background: rgba(247, 148, 82, 0.16);
   border-left: 3px solid var(--laranja);
   padding: 10px 12px;
   border-radius: 8px;
@@ -304,7 +322,7 @@ body {
 .overlay {
   position: absolute;
   inset: 0;
-  background: rgba(15, 13, 10, 0.975); /* opaco: os botões da casa não podem transparecer */
+  background: rgba(0, 41, 20, 0.975); /* opaco: os botões da casa não podem transparecer */
   z-index: 30;
   display: flex;
   flex-direction: column;
@@ -348,7 +366,7 @@ body {
   max-height: 36vh;
   border-radius: 12px;
   overflow: hidden;
-  background: #1a1712;
+  background: #013318;
 }
 .par img {
   width: 100%;
@@ -360,7 +378,7 @@ body {
   position: absolute;
   top: 10px;
   left: 10px;
-  background: rgba(0, 0, 0, 0.6);
+  background: rgba(0, 79, 38, 0.78);
   color: #fff;
   font-size: 12px;
   font-weight: 700;
@@ -408,7 +426,7 @@ body {
   margin: 0 0 6px;
 }
 .relatorio .sub {
-  color: #b6ab97;
+  color: rgba(247, 237, 214, 0.76);
   font-size: 15px;
   margin: 0 0 22px;
   line-height: 1.5;
@@ -417,7 +435,7 @@ body {
   font-size: 15px;
   text-transform: uppercase;
   letter-spacing: 0.6px;
-  color: var(--kraft);
+  color: var(--salvia);
   margin: 24px 0 8px;
 }
 .lista-obra {
@@ -427,7 +445,7 @@ body {
 }
 .lista-obra li {
   padding: 10px 0;
-  border-bottom: 1px solid rgba(244, 234, 210, 0.12);
+  border-bottom: 1px solid rgba(247, 237, 214, 0.16);
   font-size: 15px;
   display: flex;
   align-items: baseline;
@@ -448,7 +466,7 @@ table.custos th,
 table.custos td {
   text-align: right;
   padding: 8px 6px;
-  border-bottom: 1px solid rgba(244, 234, 210, 0.12);
+  border-bottom: 1px solid rgba(247, 237, 214, 0.16);
 }
 table.custos th:first-child,
 table.custos td:first-child {
@@ -456,13 +474,13 @@ table.custos td:first-child {
 }
 table.custos .total td {
   font-weight: 800;
-  border-top: 2px solid rgba(244, 234, 210, 0.3);
+  border-top: 2px solid rgba(247, 237, 214, 0.34);
   border-bottom: none;
   font-size: 15px;
 }
 .nota-fonte {
   font-size: 11.5px;
-  color: #8f8570;
+  color: rgba(247, 237, 214, 0.72);
   line-height: 1.5;
   margin-top: 10px;
 }
@@ -488,15 +506,36 @@ table.custos .total td {
 .ctas .partilhar {
   background: none;
   border: none;
-  color: #b6ab97;
+  color: rgba(247, 237, 214, 0.76);
   text-decoration: underline;
   font-size: 14px;
   cursor: pointer;
   padding: 8px;
 }
+/* Saída do relatório. Discreta de propósito: a hierarquia dos CTA manda
+   (brief §8), mas tem de existir — senão o jogo fecha-se no último ecrã. */
+.saida {
+  margin-top: 26px;
+  padding-top: 18px;
+  border-top: 1px solid rgba(247, 237, 214, 0.16);
+  text-align: center;
+}
+.saida .voltar {
+  background: transparent;
+  border: 1.5px solid rgba(247, 237, 214, 0.45);
+  color: var(--papel);
+  border-radius: 12px;
+  padding: 12px 22px;
+  min-height: 48px;
+  font-size: 15px;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+}
+
 .contexto {
   text-align: center;
-  color: #8f8570;
+  color: rgba(247, 237, 214, 0.72);
   font-size: 13px;
   margin-top: 18px;
 }
@@ -535,7 +574,7 @@ table.custos .total td {
   letter-spacing: 0.5px;
 }
 .boot p {
-  color: #b6ab97;
+  color: rgba(247, 237, 214, 0.76);
   max-width: 320px;
   line-height: 1.55;
   margin: 0;

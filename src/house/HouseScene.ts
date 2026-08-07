@@ -3,6 +3,7 @@ import type { Casa, EstadoCasa, Patologia } from "../types";
 import { FirstPersonControls } from "./controls";
 import { HouseHud } from "./hud";
 import { COR } from "./palette";
+import { MARCA } from "../brand";
 
 // Interior em primeira pessoa, construído em blocos — herdado do protótipo v1.
 // O jogador entra pela rua, percorre a casa e olha para o que está mal.
@@ -761,7 +762,7 @@ function marcadorTextura(): THREE.CanvasTexture {
   const c = document.createElement("canvas");
   c.width = c.height = 64;
   const g = c.getContext("2d")!;
-  g.strokeStyle = "#FFC83D";
+  g.strokeStyle = MARCA.amarelo;
   g.lineWidth = 7;
   g.beginPath();
   g.arc(32, 32, 22, 0, Math.PI * 2);
