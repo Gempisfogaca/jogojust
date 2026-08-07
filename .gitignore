@@ -1,0 +1,8 @@
+node_modules/
+dist/
+.DS_Store
+*.local
+
+# As fotografias servidas são geradas a partir de casa1/ por `npm run assets`.
+# Os originais ficam no repositório; os derivados não.
+public/fotos/

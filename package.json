@@ -1,0 +1,23 @@
+{
+  "name": "reabilita",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Reabilita — jogo de sensibilização do Just a Change",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "assets": "node scripts/process-assets.mjs",
+    "test": "node --test tests/*.test.mjs"
+  },
+  "devDependencies": {
+    "@types/three": "^0.170.0",
+    "sharp": "^0.33.5",
+    "typescript": "^5.6.3",
+    "vite": "^5.4.10"
+  },
+  "dependencies": {
+    "three": "^0.170.0"
+  }
+}

@@ -1,0 +1,771 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Reabilita — protótipo</title>
+<style>
+  :root{
+    --graphite:#14181F; --graphite-2:#1F2530; --line:#333C4A;
+    --chalk:#E9EDF2; --mute:#8C97A6;
+    --signal:#FFC83D; --alarm:#E2543A; --done:#6FBF73;
+    --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+    --sans: ui-sans-serif, system-ui, "Helvetica Neue", Arial, sans-serif;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%;margin:0;background:#0B0E13;color:var(--chalk);font-family:var(--sans);overflow:hidden}
+  canvas{display:block}
+  .hud{position:fixed;inset:0;pointer-events:none;user-select:none}
+
+  .folha{position:absolute;left:20px;top:20px;width:300px;
+    background:rgba(20,24,31,.88);border:1px solid var(--line);backdrop-filter:blur(6px)}
+  .folha header{display:flex;justify-content:space-between;align-items:baseline;
+    padding:10px 12px;border-bottom:1px solid var(--line)}
+  .folha h1{margin:0;font-size:12px;letter-spacing:.16em;text-transform:uppercase;font-weight:800}
+  .folha header span{font-family:var(--mono);font-size:10px;color:var(--mute)}
+  .recursos{display:flex;border-bottom:1px solid var(--line)}
+  .recursos div{flex:1;padding:9px 12px}
+  .recursos div+div{border-left:1px solid var(--line)}
+  .recursos b{display:block;font-family:var(--mono);font-size:21px;font-weight:600;color:var(--signal);line-height:1.1}
+  .recursos small{font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
+  #lista{margin:0;padding:6px 0;list-style:none;font-family:var(--mono);font-size:11.5px}
+  #lista li{display:flex;gap:8px;padding:3px 12px}
+  #lista li .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  #lista li .vl{color:var(--mute)}
+  #lista li.feito .nm{text-decoration:line-through;color:var(--done)}
+  #lista li.feito .vl{color:var(--done)}
+  #lista li.risco::before{content:"!";color:var(--alarm);font-weight:700;width:7px}
+  #lista li:not(.risco)::before{content:"";width:7px}
+  #lista .vazio{color:var(--mute);padding:6px 12px;display:block}
+
+  #mira{position:absolute;left:50%;top:50%;width:16px;height:16px;margin:-8px 0 0 -8px;transition:transform .12s ease}
+  #mira i{position:absolute;background:var(--chalk);opacity:.75}
+  #mira i:nth-child(1){left:7px;top:0;width:2px;height:5px}
+  #mira i:nth-child(2){left:7px;bottom:0;width:2px;height:5px}
+  #mira i:nth-child(3){top:7px;left:0;height:2px;width:5px}
+  #mira i:nth-child(4){top:7px;right:0;height:2px;width:5px}
+  #mira.on{transform:scale(1.6)}
+  #mira.on i{background:var(--signal);opacity:1}
+
+  #alvo{position:absolute;left:50%;bottom:96px;transform:translateX(-50%);width:min(540px,86vw);
+    background:rgba(20,24,31,.92);border:1px solid var(--line);border-left:3px solid var(--signal);
+    padding:12px 14px;display:none}
+  #alvo .zona{font-family:var(--mono);font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--mute)}
+  #alvo .tit{font-size:16px;font-weight:800;letter-spacing:-.01em;margin:2px 0 5px}
+  #alvo .nota{font-size:12.5px;line-height:1.45;color:#C3CBD6;margin:0 0 9px}
+  #alvo .preco{font-family:var(--mono);font-size:12px;color:var(--signal)}
+  #alvo .acao{font-family:var(--mono);font-size:11px;color:var(--mute);margin-top:7px}
+  #alvo .acao b{color:var(--chalk)}
+  #alvo.impossivel{border-left-color:var(--alarm)}
+  #alvo.impossivel .preco{color:var(--alarm)}
+
+  #rodape{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);
+    font-family:var(--mono);font-size:10.5px;color:var(--mute);letter-spacing:.06em;text-align:center}
+  #rodape b{color:var(--chalk)}
+
+  .painel{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;
+    background:rgba(8,11,16,.9);padding:24px;z-index:10}
+  .painel.oculto{display:none}
+  .cartao{width:min(680px,100%);max-height:92vh;overflow:auto;
+    background:var(--graphite);border:1px solid var(--line);padding:30px 34px}
+  .eyebrow{font-family:var(--mono);font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--signal)}
+  .cartao h2{margin:8px 0 4px;font-size:clamp(28px,5vw,42px);line-height:.98;letter-spacing:-.03em;font-weight:800;text-transform:uppercase}
+  .cartao h2 em{font-style:normal;color:var(--signal)}
+  .cartao p{font-size:14.5px;line-height:1.6;color:#C3CBD6}
+  .cartao p.destaque{color:var(--chalk);border-left:3px solid var(--line);padding-left:13px}
+  .teclas{display:flex;flex-wrap:wrap;gap:7px;margin:18px 0 20px;font-family:var(--mono);font-size:11px}
+  .teclas span{border:1px solid var(--line);padding:5px 9px;color:var(--mute)}
+  .teclas span b{color:var(--chalk)}
+  button{font-family:var(--sans);font-weight:800;letter-spacing:.12em;text-transform:uppercase;
+    font-size:12px;background:var(--signal);color:#14181F;border:0;padding:14px 26px;cursor:pointer}
+  button:hover{background:#FFD971}
+  button:focus-visible{outline:2px solid var(--chalk);outline-offset:3px}
+  .placar{display:flex;align-items:flex-end;gap:14px;margin:14px 0 6px}
+  .placar b{font-family:var(--mono);font-size:64px;line-height:.85;font-weight:600;color:var(--signal)}
+  .placar span{font-size:12.5px;color:var(--mute);padding-bottom:6px}
+  .balanco{font-family:var(--mono);font-size:12.5px;border-top:1px solid var(--line);margin-top:18px}
+  .balanco div{display:flex;gap:10px;padding:7px 0;border-bottom:1px solid var(--line)}
+  .balanco div span:first-child{flex:1}
+  .balanco .ok span:last-child{color:var(--done)}
+  .balanco .no span:last-child{color:var(--alarm)}
+  #avisoMobile{display:none;font-family:var(--mono);font-size:11px;color:var(--alarm);margin-bottom:14px}
+  @media (hover:none){#avisoMobile{display:block}}
+  @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<div class="hud">
+  <div class="folha">
+    <header><h1>Folha de obra</h1><span>CASA 01</span></header>
+    <div class="recursos">
+      <div><b id="verba">2 500 €</b><small>Verba</small></div>
+      <div><b id="dias">10</b><small>Dias-voluntário</small></div>
+    </div>
+    <ul id="lista"><li class="vazio">Nada diagnosticado. Percorre a casa e inspeciona.</li></ul>
+  </div>
+  <div id="mira"><i></i><i></i><i></i><i></i></div>
+  <div id="alvo">
+    <div class="zona" id="aZona"></div>
+    <div class="tit" id="aTit"></div>
+    <p class="nota" id="aNota"></p>
+    <div class="preco" id="aPreco"></div>
+    <div class="acao" id="aAcao"></div>
+  </div>
+  <div id="rodape"><b>WASD</b> andar · <b>rato</b> olhar · <b>E</b> inspecionar/reparar · <b>Enter</b> fechar a obra</div>
+</div>
+
+<div class="painel" id="intro">
+  <div class="cartao">
+    <div class="eyebrow">Protótipo · obra 01</div>
+    <h2>Casa do Sr. <em>Joaquim</em></h2>
+    <p class="destaque">78 anos, vive sozinho nesta casa há quarenta. O teto de madeira cedeu num canto da sala e chove lá dentro. O quadro elétrico está descarnado. Cai quando entra na casa de banho.</p>
+    <p>Tens <b>2 500 €</b> e <b>10 dias-voluntário</b>. A casa precisa de 3 400 € e 15 dias. Não dá para tudo — e é isso o jogo: decidir o que fica por fazer.</p>
+    <div class="teclas">
+      <span><b>WASD</b> andar</span><span><b>Rato</b> olhar</span><span><b>E</b> inspecionar e reparar</span><span><b>Enter</b> fechar a obra</span><span><b>Esc</b> libertar o rato</span>
+    </div>
+    <div id="avisoMobile">Precisa de teclado e rato. Abre num computador.</div>
+    <button id="btComecar">Entrar na obra</button>
+  </div>
+</div>
+
+<div class="painel oculto" id="fim">
+  <div class="cartao">
+    <div class="eyebrow" id="fEyebrow">Obra fechada</div>
+    <h2 id="fTitulo"></h2>
+    <div class="placar"><b id="fScore">0</b><span>pontos de habitabilidade<br>numa casa que precisava de 100</span></div>
+    <p id="fTexto"></p>
+    <div class="balanco" id="fBalanco"></div>
+    <p style="font-size:12.5px;margin-top:18px">Numa obra a sério a conta é a mesma. O orçamento é sempre menor do que a casa precisa, e quem escolhe tem de olhar a pessoa que lá vive.</p>
+    <button id="btOutra">Repetir a obra</button>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(function(){
+"use strict";
+if(!window.THREE){ document.body.innerHTML = '<p style="font-family:monospace;padding:40px">Nao foi possivel carregar o motor 3D.</p>'; return; }
+
+/* ============ dados da obra ============ */
+var VERBA_INI = 2500, DIAS_INI = 10;
+
+var DEFEITOS = [
+  { id:'telhado', nome:'Teto cedido e telhado a meter agua', zona:'Cobertura', custo:900, dias:4, peso:24,
+    nota:'O teto de madeira apodreceu e caiu num canto. Faltam telhas por cima. Enquanto isto nao for resolvido, tudo o que se fizer por baixo volta a estragar-se.' },
+  { id:'wc', nome:'Casa de banho sem acessibilidade', zona:'Casa de banho', custo:800, dias:4, peso:26,
+    nota:'Um degrau a entrada e nada onde se apoiar ao lado da sanita. E aqui que o Sr. Joaquim cai.' },
+  { id:'eletrica', nome:'Instalacao eletrica a vista', zona:'Sala', custo:550, dias:2, peso:22,
+    nota:'Cabos descarnados presos a parede e quadro sem protecao. Risco de choque e de incendio.' },
+  { id:'soalho', nome:'Pavimento apodrecido', zona:'Sala', custo:700, dias:3, peso:14,
+    nota:'Tabuas cedidas por humidade prolongada. Precisa de pavimento ceramico novo.', dependeDe:'telhado' },
+  { id:'janela', nome:'Caixilharia da fachada', zona:'Fachada', custo:250, dias:1, peso:10,
+    nota:'Janelas tapadas com cartao e portadas apodrecidas. No inverno a casa nao chega a aquecer.' },
+  { id:'pintura', nome:'Paredes e fachada por pintar', zona:'Toda a casa', custo:200, dias:1, peso:4,
+    nota:'E o que mais se ve nas fotografias e o que menos muda a vida de quem ca mora.', dependeDe:'telhado' }
+];
+
+var estado = { verba:VERBA_INI, dias:DIAS_INI, ativa:false, fechada:false };
+var porId = {};
+DEFEITOS.forEach(function(d){ d.visto=false; d.feito=false; d.pecas=[]; porId[d.id]=d; });
+
+/* ============ planta ============ */
+var MAPA = [
+  "WWNNWWNNWWW",
+  "W.........W",
+  "W.........W",
+  "W.........W",
+  "W.....WWWWW",
+  "W.....W...W",
+  "W.....D...W",
+  "W.....W...W",
+  "W.....W...W",
+  "WWNWDDWNWWW"
+];
+var LARG = MAPA[0].length, PROF = MAPA.length, ALT = 3;
+function cel(i,j){ if(j<0||j>=PROF||i<0||i>=LARG) return '#'; return MAPA[j][i]; }
+function solido(i,j){ var c = cel(i,j); return c==='W'||c==='N'||c==='#'; }
+
+/* ============ paleta, tirada das fotografias ============ */
+var COR = {
+  telhaVelha:0x6E5A46, telhaMusgo:0x666B4A, telhaNova:0xB25330, cumeeira:0xBE5D38,
+  paredeSuja:0xB4AB9A, paredeNova:0xF4F1E9,
+  socoVelho:0x39587E, socoNovo:0x1C63B0,
+  madeiraTeto:0x5C8A7C, madeiraSuja:0x3C544A, tetoNovo:0xF2F1ED,
+  viga:0x53412C, ripa:0x7C6547,
+  chaoTerra:0x4B3E31, tabuaPodre:0x382C21, ceramico:0xD8C3A6, ceramicoWC:0x6B6763,
+  caixilho:0xF2F0EA, portada:0x77392A, vidro:0xBDD8DD,
+  calcada:0x97928A, terra:0x8A7A63,
+  metal:0x2E7DA8, louca:0xF0EEE8, madeiraMovel:0x6A4930, tecido:0x2C5883,
+  vizinhoA:0xE0B255, vizinhoB:0xEDE7DA
+};
+
+/* ============ three ============ */
+var cena = new THREE.Scene();
+cena.background = new THREE.Color(0x9CBBD6);
+cena.fog = new THREE.Fog(0x9CBBD6, 26, 72);
+
+var cam = new THREE.PerspectiveCamera(72, window.innerWidth/window.innerHeight, 0.1, 220);
+cam.rotation.order = 'YXZ';
+
+var rend = new THREE.WebGLRenderer({ antialias:true });
+rend.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+rend.setSize(window.innerWidth, window.innerHeight);
+rend.shadowMap.enabled = true;
+rend.shadowMap.type = THREE.PCFSoftShadowMap;
+document.body.insertBefore(rend.domElement, document.body.firstChild);
+var relogio = new THREE.Clock();
+
+cena.add(new THREE.HemisphereLight(0xC3D8EC, 0x6B5B45, 0.62));
+var sol = new THREE.DirectionalLight(0xFFF2DC, 0.95);
+sol.position.set(-16, 22, 16);
+sol.castShadow = true;
+sol.shadow.mapSize.set(2048, 2048);
+sol.shadow.bias = -0.0006;
+var sc = sol.shadow.camera;
+sc.left = -22; sc.right = 22; sc.top = 22; sc.bottom = -22; sc.near = 1; sc.far = 70;
+cena.add(sol);
+
+var luzSala = new THREE.PointLight(0xFFE7BC, 0.55, 11); luzSala.position.set(3.2, 2.55, 4.5); cena.add(luzSala);
+var luzWC  = new THREE.PointLight(0xFFE7BC, 0.40, 7);  luzWC.position.set(8.3, 2.55, 6.8);  cena.add(luzWC);
+
+/* ============ helpers ============ */
+var interativos = [], bloqueios = [], paredes = [];
+
+function mat(hex){ return new THREE.MeshLambertMaterial({ color:hex }); }
+function caixa(w,h,d,material,x,y,z){
+  var m = new THREE.Mesh(new THREE.BoxGeometry(w,h,d), material.isMaterial ? material : mat(material));
+  m.position.set(x,y,z);
+  m.castShadow = true; m.receiveShadow = true;
+  cena.add(m); return m;
+}
+function instanciar(geo, material, lista){
+  var m = new THREE.InstancedMesh(geo, material, lista.length);
+  m.castShadow = true; m.receiveShadow = true;
+  aplicar(m, lista);
+  cena.add(m); return m;
+}
+var auxObj = new THREE.Object3D();
+function aplicar(malha, lista){
+  for(var i=0;i<lista.length;i++){
+    var t = lista[i];
+    auxObj.position.set(t[0], t[1], t[2]);
+    auxObj.rotation.set(t[3]||0, t[4]||0, t[5]||0);
+    auxObj.scale.set(t[6]===undefined?1:t[6], t[6]===undefined?1:t[6], t[6]===undefined?1:t[6]);
+    auxObj.updateMatrix();
+    malha.setMatrixAt(i, auxObj.matrix);
+  }
+  malha.instanceMatrix.needsUpdate = true;
+}
+function registar(defeito, malha){
+  malha.userData.defeito = defeito.id;
+  defeito.pecas.push(malha);
+  interativos.push(malha);
+}
+
+/* ============ terreno e envolvente ============ */
+var terreno = new THREE.Mesh(new THREE.PlaneGeometry(180,180), mat(COR.terra));
+terreno.rotation.x = -Math.PI/2; terreno.position.y = -0.2; terreno.receiveShadow = true;
+cena.add(terreno); bloqueios.push(terreno);
+
+/* calcada portuguesa a entrada, em cubos irregulares */
+(function(){
+  var pedras = [];
+  for(var x=-1.5; x<LARG+1.5; x+=0.34){
+    for(var z=PROF+0.3; z<PROF+6; z+=0.34){
+      pedras.push([ x+(Math.random()-0.5)*0.07, -0.13+Math.random()*0.03, z+(Math.random()-0.5)*0.07,
+                    0, Math.random()*0.4, 0, 0.9+Math.random()*0.2 ]);
+    }
+  }
+  var im = instanciar(new THREE.BoxGeometry(0.3,0.18,0.3), mat(COR.calcada), pedras);
+  im.castShadow = false;
+})();
+
+/* casas vizinhas, como nas fotografias */
+function vizinha(x,z,w,d,h,cor){
+  var corpo = caixa(w,h,d,cor,x,h/2,z);
+  bloqueios.push(corpo);
+  caixa(w+0.4, 0.5, d+0.4, COR.telhaNova, x, h+0.22, z);
+  caixa(w*0.7, 0.4, d*0.7, COR.telhaNova, x, h+0.55, z);
+  caixa(0.6, 1.0, 0.6, COR.paredeNova, x+w*0.3, h+0.9, z);
+}
+vizinha(-3.2, 3.0, 5, 7, 4.6, COR.vizinhoA);
+vizinha(14.4, 5.0, 5, 8, 3.4, COR.vizinhoB);
+
+/* poste e cabos */
+caixa(0.22, 6.2, 0.22, COR.viga, 12.6, 3.1, 11.4);
+caixa(9.0, 0.05, 0.05, 0x2A2A2A, 8.2, 5.6, 11.2);
+caixa(0.05, 0.05, 4.0, 0x2A2A2A, 12.6, 5.9, 9.5);
+
+/* ============ estrutura da casa ============ */
+var matParede = mat(COR.paredeSuja);
+var matSoco   = mat(COR.socoVelho);
+
+caixa(LARG+1.0, 0.4, PROF+1.0, COR.terra, LARG/2, -0.18, PROF/2); /* embasamento */
+
+for(var j=0;j<PROF;j++){
+  for(var i=0;i<LARG;i++){
+    var c = cel(i,j), cx = i+0.5, cz = j+0.5, m;
+    if(c==='W'){ m = caixa(1,ALT,1,matParede,cx,ALT/2,cz); bloqueios.push(m); paredes.push(m); }
+    else if(c==='N'){
+      m = caixa(1,1,1,matParede,cx,0.5,cz); bloqueios.push(m); paredes.push(m);
+      m = caixa(1,1,1,matParede,cx,2.5,cz); bloqueios.push(m); paredes.push(m);
+    } else if(c==='D'){
+      m = caixa(1,0.8,1,matParede,cx,ALT-0.4,cz); bloqueios.push(m); paredes.push(m);
+    }
+  }
+}
+
+/* soco pintado, com corte no vao da porta */
+var socos = [];
+socos.push(caixa(LARG+0.1, 0.9, 0.08, matSoco, LARG/2, 0.45, -0.04));
+socos.push(caixa(0.08, 0.9, PROF+0.1, matSoco, -0.04, 0.45, PROF/2));
+socos.push(caixa(0.08, 0.9, PROF+0.1, matSoco, LARG+0.04, 0.45, PROF/2));
+socos.push(caixa(4.0, 0.9, 0.08, matSoco, 2.0, 0.45, PROF+0.04));
+socos.push(caixa(5.0, 0.9, 0.08, matSoco, 8.5, 0.45, PROF+0.04));
+
+/* ============ cobertura em telha ============ */
+var EAVE_Y = ALT, RIDGE_Y = 4.72, OVER = 0.4;
+var meioZ = PROF/2;
+var corridaZ = meioZ + OVER;
+var incl = Math.atan((RIDGE_Y-EAVE_Y)/corridaZ);
+
+var buraco = { x1:2.0, x2:4.7, z1:2.4, z2:4.1 };   /* zona onde o teto cedeu */
+var telhaGeo = new THREE.BoxGeometry(0.46, 0.13, 0.66);
+var matTelhaVelha = new THREE.MeshLambertMaterial({ color:COR.telhaVelha });
+var matTelhaNova  = new THREE.MeshLambertMaterial({ color:COR.telhaNova });
+var telhasBoas = [], telhasMas = [];
+
+(function(){
+  var nLinhas = 9;
+  for(var lado=0; lado<2; lado++){
+    for(var r=0; r<nLinhas; r++){
+      var t = (r+0.5)/nLinhas;
+      var y = EAVE_Y + t*(RIDGE_Y-EAVE_Y);
+      var z = lado===0 ? (-OVER + t*corridaZ) : (PROF+OVER - t*corridaZ);
+      var rx = lado===0 ? -incl : incl;
+      var k = 0;
+      for(var x=-OVER+0.23; x<LARG+OVER; x+=0.46){
+        var ondul = (k++ % 2 === 0) ? 0.055 : 0;   /* sugere o canudo da telha */
+        telhasBoas.push([x, y+ondul, z, rx, 0, 0, 1]);
+        var caida = (x>buraco.x1-0.5 && x<buraco.x2+0.5 && z>buraco.z1-0.7 && z<buraco.z2+0.7);
+        telhasMas.push(caida
+          ? [x, y, z, rx, 0, 0, 0.001]
+          : [x + (Math.random()-0.5)*0.08,
+             y - Math.random()*0.14,
+             z + (Math.random()-0.5)*0.09,
+             rx + (Math.random()-0.5)*0.18, (Math.random()-0.5)*0.2, (Math.random()-0.5)*0.12, 1]);
+      }
+    }
+  }
+})();
+var telhado = instanciar(telhaGeo, matTelhaVelha, telhasMas);
+
+/* cumeeira */
+var cumeeiras = [];
+for(var xc=-OVER+0.25; xc<LARG+OVER; xc+=0.5){ cumeeiras.push([xc, RIDGE_Y+0.12, meioZ, 0,0,0, 1]); }
+var cumeeira = instanciar(new THREE.BoxGeometry(0.5, 0.22, 0.8), mat(COR.cumeeira), cumeeiras);
+
+/* beirado e chamine */
+caixa(LARG+0.9, 0.16, 0.3, COR.paredeNova, LARG/2, ALT-0.05, -OVER-0.05);
+caixa(LARG+0.9, 0.16, 0.3, COR.paredeNova, LARG/2, ALT-0.05, PROF+OVER+0.05);
+caixa(0.9, 2.0, 0.9, COR.paredeNova, 8.4, 4.6, meioZ);
+caixa(1.15, 0.22, 1.15, COR.paredeNova, 8.4, 5.68, meioZ);
+caixa(0.7, 0.3, 0.7, 0x4A4A4A, 8.4, 5.9, meioZ);
+
+/* ============ teto de madeira, cedido ============ */
+var tetoVelho = [], ripasVis = [];
+(function(){
+  var matPl = mat(COR.madeiraTeto), matPlSuja = mat(COR.madeiraSuja);
+  for(var z=0.75; z<PROF-0.2; z+=0.5){
+    var naZonaCaida = (z > buraco.z1-0.25 && z < buraco.z2+0.25);
+    var sujo = (z > buraco.z1-1.1 && z < buraco.z2+1.1);
+    var material = sujo ? matPlSuja : matPl;
+    if(naZonaCaida){
+      tetoVelho.push(caixa(buraco.x1-0.65, 0.09, 0.46, material, (0.65+buraco.x1)/2, 2.92, z));
+      tetoVelho.push(caixa(LARG-0.65-buraco.x2, 0.09, 0.46, material, (buraco.x2+LARG-0.65)/2, 2.92, z));
+    } else {
+      tetoVelho.push(caixa(LARG-1.3, 0.09, 0.46, material, LARG/2, 2.92, z));
+    }
+  }
+  /* vigas */
+  [1.6, 3.3, 6.4, 8.2].forEach(function(z){
+    tetoVelho.push(caixa(LARG-1.2, 0.2, 0.22, COR.viga, LARG/2, 2.83, z));
+  });
+  /* ripas a vista, pelo buraco */
+  for(var zr=buraco.z1-0.1; zr<buraco.z2+0.1; zr+=0.34){
+    var rp = caixa(buraco.x2-buraco.x1+0.5, 0.07, 0.1, COR.ripa, (buraco.x1+buraco.x2)/2, 3.42, zr);
+    ripasVis.push(rp);
+  }
+  var vigaPodre = caixa(buraco.x2-buraco.x1+0.9, 0.24, 0.26, COR.tabuaPodre, (buraco.x1+buraco.x2)/2, 3.02, buraco.z2+0.2);
+  ripasVis.push(vigaPodre);
+})();
+ripasVis.forEach(function(r){ registar(porId.telhado, r); });
+tetoVelho.forEach(function(p){ if(p.material.color.getHex()===COR.madeiraSuja) registar(porId.telhado, p); });
+
+var tetoNovo = caixa(LARG-1.2, 0.14, PROF-1.2, COR.tetoNovo, LARG/2, 2.95, PROF/2);
+tetoNovo.visible = false;
+
+/* mancha de agua no chao, debaixo do buraco */
+var poca = caixa(buraco.x2-buraco.x1+0.4, 0.05, buraco.z2-buraco.z1+0.4, 0x33291F,
+                 (buraco.x1+buraco.x2)/2, 0.04, (buraco.z1+buraco.z2)/2);
+registar(porId.telhado, poca);
+
+/* ============ pavimento ============ */
+var chaoVelho = caixa(LARG-1.3, 0.12, PROF-1.3, COR.chaoTerra, LARG/2, 0.02, PROF/2);
+bloqueios.push(chaoVelho);
+
+var ceramicos = [];
+for(var xt=1.5; xt<LARG-1; xt+=0.62){
+  for(var zt=1.5; zt<PROF-1; zt+=0.62){ ceramicos.push([xt, 0.09, zt, 0,0,0, 1]); }
+}
+var pavimentoNovo = instanciar(new THREE.BoxGeometry(0.56,0.06,0.56), mat(COR.ceramico), ceramicos);
+pavimentoNovo.visible = false;
+
+var tabuas = [];
+[[2.5,4.5],[3.5,4.5],[2.5,5.5],[3.5,5.5],[4.5,5.5],[2.5,6.5]].forEach(function(p){
+  var tb = caixa(0.96, 0.14, 0.96, COR.tabuaPodre, p[0], 0.06, p[1]);
+  tabuas.push(tb); registar(porId.soalho, tb);
+});
+
+/* ============ eletricidade a vista ============ */
+var quadro = caixa(0.18, 0.5, 0.7, 0x38352F, 1.1, 1.55, 6.5);
+registar(porId.eletrica, quadro);
+var cabos = [];
+[[1.9, 5.4, 2.2],[2.15, 6.1, 1.1],[1.55, 7.0, 1.4]].forEach(function(p){
+  var cb = caixa(0.09, 0.05, p[2], 0xB03A29, 1.12, p[0], p[1]);
+  cabos.push(cb); registar(porId.eletrica, cb);
+});
+var caboVert = caixa(0.08, 1.3, 0.05, 0xB03A29, 1.12, 2.1, 6.9);
+cabos.push(caboVert); registar(porId.eletrica, caboVert);
+/* lampada nua pendurada */
+var fio = caixa(0.03, 0.5, 0.03, 0x2A2A2A, 3.2, 2.72, 4.5);
+var lampada = new THREE.Mesh(new THREE.SphereGeometry(0.13, 10, 8), new THREE.MeshLambertMaterial({ color:0xFFF3D0, emissive:0x8A7A50 }));
+lampada.position.set(3.2, 2.42, 4.5); cena.add(lampada);
+
+/* ============ caixilharias ============ */
+var cartoes = [], vidros = [], portadas = [];
+function vao(x, z, ehFachada){
+  var cartao = caixa(0.9, 0.9, 0.14, COR.portada, x, 1.5, z);
+  cartoes.push(cartao); registar(porId.janela, cartao);
+  var v = caixa(0.86, 0.86, 0.07, new THREE.MeshLambertMaterial({ color:COR.vidro, transparent:true, opacity:0.4 }), x, 1.5, z);
+  v.visible = false; vidros.push(v);
+  var cx = caixa(1.0, 1.0, 0.1, COR.caixilho, x, 1.5, z + (z<1?-0.06:0.06));
+  cx.visible = false; vidros.push(cx);
+  if(ehFachada){
+    var pA = caixa(0.5, 0.95, 0.07, COR.portada, x-0.55, 1.5, z + (z<1?-0.14:0.14));
+    var pB = caixa(0.5, 0.95, 0.07, COR.portada, x+0.55, 1.5, z + (z<1?-0.14:0.14));
+    portadas.push(pA, pB);
+  }
+}
+vao(2.5, 9.5, true);
+vao(7.5, 9.5, true);
+vao(2.5, 0.5, false);
+vao(3.5, 0.5, false);
+/* janelas do lado norte que ja tem vidro */
+[6.5, 7.5].forEach(function(x){
+  caixa(0.9, 0.9, 0.08, new THREE.MeshLambertMaterial({ color:COR.vidro, transparent:true, opacity:0.4 }), x, 1.5, 0.5);
+});
+
+/* porta de entrada, encostada aberta a fachada */
+var portaLeaf = caixa(0.95, 2.05, 0.1, COR.portada, 6.75, 1.02, 9.85);
+portaLeaf.rotation.y = -0.32;
+caixa(2.1, 0.18, 0.34, COR.paredeNova, 5.0, 2.22, 9.85);
+
+/* ============ casa de banho ============ */
+var degrau = caixa(0.98, 0.3, 0.98, 0x8A8175, 6.5, 0.15, 6.5);
+registar(porId.wc, degrau);
+var sanita = caixa(0.55, 0.42, 0.72, COR.louca, 8.7, 0.21, 6.3);
+var tanque = caixa(0.5, 0.55, 0.24, COR.louca, 8.7, 0.62, 5.85);
+registar(porId.wc, sanita); registar(porId.wc, tanque);
+var lavatorio = caixa(0.7, 0.16, 0.5, COR.louca, 8.7, 0.85, 8.2);
+caixa(0.16, 0.7, 0.16, COR.louca, 8.7, 0.42, 8.2);
+registar(porId.wc, lavatorio);
+var apoios = [];
+
+/* ============ paredes interiores manchadas ============ */
+var panos = [];
+panos.push(caixa(0.07, 2.2, 2.7, 0xA1927B, 1.05, 1.4, 2.5));
+panos.push(caixa(0.07, 2.2, 1.6, 0xA1927B, 5.95, 1.4, 5.0));
+panos.push(caixa(1.5, 2.2, 0.07, 0xA1927B, 3.15, 1.4, 8.95));
+panos.forEach(function(p){ registar(porId.pintura, p); });
+
+/* ============ mobiliario, para nao parecer um estaleiro ============ */
+(function(){
+  /* cama de ferro com manta */
+  caixa(1.1, 0.22, 2.0, COR.madeiraMovel, 2.1, 0.42, 2.3);
+  caixa(1.05, 0.16, 1.95, 0xD9D2C4, 2.1, 0.61, 2.3);
+  caixa(1.05, 0.07, 1.15, COR.tecido, 2.1, 0.72, 2.6);
+  caixa(1.15, 0.75, 0.09, 0x33302B, 2.1, 0.75, 1.28);
+  /* comoda */
+  caixa(0.95, 0.85, 0.45, COR.madeiraMovel, 8.3, 0.43, 1.1);
+  /* mesa e cadeira */
+  caixa(1.15, 0.08, 0.75, COR.madeiraMovel, 4.4, 0.76, 3.4);
+  [[3.92,3.1],[4.88,3.1],[3.92,3.7],[4.88,3.7]].forEach(function(p){
+    caixa(0.08, 0.72, 0.08, COR.madeiraMovel, p[0], 0.36, p[1]);
+  });
+  caixa(0.42, 0.07, 0.42, COR.madeiraMovel, 4.4, 0.45, 4.3);
+  caixa(0.42, 0.55, 0.07, COR.madeiraMovel, 4.4, 0.72, 4.5);
+  [[4.22,4.12],[4.58,4.12],[4.22,4.48],[4.58,4.48]].forEach(function(p){
+    caixa(0.06, 0.42, 0.06, COR.madeiraMovel, p[0], 0.21, p[1]);
+  });
+  /* vasos a porta */
+  [[3.3,10.7],[3.9,11.0],[6.6,10.8]].forEach(function(p){
+    caixa(0.34, 0.34, 0.34, 0xA6603C, p[0], 0.05, p[1]);
+    caixa(0.4, 0.3, 0.4, 0x4E7A3A, p[0], 0.35, p[1]);
+  });
+})();
+
+/* ============ reparacoes ============ */
+var REPARAR = {
+  telhado: function(){
+    aplicar(telhado, telhasBoas);
+    telhado.material = matTelhaNova;
+    tetoVelho.forEach(function(p){ p.visible = false; });
+    ripasVis.forEach(function(p){ p.visible = false; });
+    poca.visible = false;
+    tetoNovo.visible = true;
+    lampada.position.y = 2.78; fio.position.y = 2.9; fio.scale.y = 0.4;
+  },
+  eletrica: function(){
+    quadro.material = mat(COR.caixilho);
+    cabos.forEach(function(c){ c.visible = false; });
+  },
+  soalho: function(){
+    tabuas.forEach(function(t){ t.visible = false; });
+    chaoVelho.material = mat(0x6B6156);
+    pavimentoNovo.visible = true;
+  },
+  janela: function(){
+    cartoes.forEach(function(c){ c.visible = false; });
+    vidros.forEach(function(v){ v.visible = true; });
+    portadas.forEach(function(p){ p.material = mat(0x8FA8B5); });
+  },
+  wc: function(){
+    degrau.visible = false;
+    if(apoios.length === 0){
+      apoios.push(caixa(0.1, 0.1, 1.0, COR.metal, 9.6, 0.85, 6.3));
+      apoios.push(caixa(0.85, 0.1, 0.1, COR.metal, 8.7, 0.95, 5.62));
+      apoios.push(caixa(0.1, 0.1, 0.8, COR.metal, 6.05, 0.9, 6.5));
+    }
+  },
+  pintura: function(){
+    var novo = mat(COR.paredeNova);
+    paredes.forEach(function(p){ p.material = novo; });
+    panos.forEach(function(p){ p.material = novo; });
+    var azul = mat(COR.socoNovo);
+    socos.forEach(function(s){ s.material = azul; });
+  }
+};
+
+/* ============ jogador ============ */
+var pos = new THREE.Vector3(5.0, 1.62, PROF + 3.2);
+var yaw = 0, pitch = -0.05, R = 0.34;
+var teclas = {};
+function livre(x,z){
+  var pts = [[x-R,z-R],[x+R,z-R],[x-R,z+R],[x+R,z+R],[x,z]];
+  for(var n=0;n<pts.length;n++){
+    var i = Math.floor(pts[n][0]), j = Math.floor(pts[n][1]);
+    if(j>=0 && j<PROF && i>=0 && i<LARG && solido(i,j)) return false;
+  }
+  return true;
+}
+
+/* ============ HUD ============ */
+var el = function(id){ return document.getElementById(id); };
+var mira = el('mira'), alvoBox = el('alvo');
+function euros(v){ return v.toLocaleString('pt-PT').replace(/\u00A0/g,' ') + ' \u20AC'; }
+
+function pintarLista(){
+  var vistos = DEFEITOS.filter(function(d){ return d.visto; });
+  var ul = el('lista');
+  if(vistos.length===0){ ul.innerHTML = '<li class="vazio">Nada diagnosticado. Percorre a casa e inspeciona.</li>'; return; }
+  ul.innerHTML = vistos.map(function(d){
+    var risco = (!d.feito && d.peso>=20) ? ' risco' : '';
+    return '<li class="'+(d.feito?'feito':'')+risco+'">' +
+      '<span class="nm">'+d.nome+'</span><span class="vl">'+d.custo+'\u20AC \u00B7 '+d.dias+'d</span></li>';
+  }).join('');
+}
+function pintarRecursos(){
+  el('verba').textContent = euros(estado.verba);
+  el('dias').textContent = String(estado.dias);
+}
+
+var alvoAtual = null;
+function pintarAlvo(d){
+  alvoAtual = d;
+  if(!d || estado.fechada){ alvoBox.style.display='none'; mira.classList.remove('on'); return; }
+  mira.classList.add('on');
+  alvoBox.style.display='block';
+  if(!d.visto){
+    alvoBox.classList.remove('impossivel');
+    el('aZona').textContent = 'Algo nao esta bem';
+    el('aTit').textContent = 'Por diagnosticar';
+    el('aNota').textContent = '';
+    el('aPreco').textContent = '';
+    el('aAcao').innerHTML = '<b>E</b> inspecionar';
+    return;
+  }
+  el('aZona').textContent = d.zona;
+  el('aTit').textContent = d.nome;
+  el('aNota').textContent = d.nota;
+  if(d.feito){
+    alvoBox.classList.remove('impossivel');
+    el('aPreco').textContent = 'Reparado';
+    el('aAcao').innerHTML = '';
+    return;
+  }
+  var podeVerba = estado.verba >= d.custo, podeDias = estado.dias >= d.dias;
+  alvoBox.classList.toggle('impossivel', !(podeVerba && podeDias));
+  el('aPreco').textContent = d.custo + ' \u20AC \u00B7 ' + d.dias + ' dias-voluntario';
+  if(!podeVerba) el('aAcao').innerHTML = 'Verba insuficiente. Faltam ' + (d.custo-estado.verba) + ' \u20AC.';
+  else if(!podeDias) el('aAcao').innerHTML = 'Dias insuficientes. Faltam ' + (d.dias-estado.dias) + '.';
+  else el('aAcao').innerHTML = '<b>E</b> reparar';
+}
+
+/* ============ interacao ============ */
+var raio = new THREE.Raycaster(); raio.far = 4.4;
+var centro = new THREE.Vector2(0,0);
+var alvosRay = null;
+function olhandoPara(){
+  if(!alvosRay) alvosRay = interativos.concat(bloqueios);
+  raio.setFromCamera(centro, cam);
+  var hits = raio.intersectObjects(alvosRay, false);
+  for(var i=0;i<hits.length;i++){
+    if(hits[i].object.visible === false) continue;
+    var id = hits[i].object.userData.defeito;
+    return id ? porId[id] : null;
+  }
+  return null;
+}
+function semMargem(){
+  return !DEFEITOS.some(function(d){
+    return !d.feito && estado.verba >= d.custo && estado.dias >= d.dias;
+  });
+}
+function agir(){
+  if(!estado.ativa || estado.fechada || !alvoAtual) return;
+  var d = alvoAtual;
+  if(!d.visto){ d.visto = true; pintarLista(); pintarAlvo(d); return; }
+  if(d.feito) return;
+  if(estado.verba < d.custo || estado.dias < d.dias) return;
+  estado.verba -= d.custo; estado.dias -= d.dias; d.feito = true;
+  REPARAR[d.id]();
+  alvosRay = null;
+  pintarRecursos(); pintarLista(); pintarAlvo(d);
+  if(semMargem()) el('rodape').innerHTML = 'Recursos esgotados. <b>Enter</b> para fechar a obra';
+}
+
+/* ============ fim ============ */
+function fechar(){
+  if(estado.fechada) return;
+  estado.fechada = true; estado.ativa = false;
+  if(document.exitPointerLock) document.exitPointerLock();
+  pintarAlvo(null);
+
+  var score = 0, desperdicio = 0;
+  DEFEITOS.forEach(function(d){
+    if(!d.feito) return;
+    if(d.dependeDe && !porId[d.dependeDe].feito){ desperdicio += d.custo; return; }
+    score += d.peso;
+  });
+
+  var titulo, texto;
+  if(score >= 68){ titulo = 'Priorizaste <em>bem</em>.';
+    texto = 'Tiraste a agua de dentro, tiraste o risco eletrico e deste-lhe uma casa de banho onde nao cai. A casa nao ficou bonita, ficou habitavel, e e essa a ordem certa.'; }
+  else if(score >= 50){ titulo = 'Melhor, mas <em>incompleta</em>.';
+    texto = 'Ha menos risco do que havia. Ainda assim ficou de fora algo que pesa muito no dia a dia do Sr. Joaquim.'; }
+  else if(score >= 30){ titulo = 'Bonita por <em>fora</em>.';
+    texto = 'As melhorias veem-se, mas os problemas que poem esta pessoa em perigo continuam la. E a tentacao de qualquer obra: fazer primeiro o que da boas fotografias.'; }
+  else { titulo = 'A casa continua <em>insegura</em>.';
+    texto = 'O essencial ficou por fazer. Vale a pena voltar atras e comecar pelo que impede a casa de se degradar outra vez.'; }
+
+  if(desperdicio > 0){
+    texto += ' Gastaste ' + desperdicio + ' \u20AC em trabalho por baixo de um telhado que continua a deixar entrar agua. Essa obra vai ter de ser refeita.';
+  }
+
+  el('fTitulo').innerHTML = titulo;
+  el('fTexto').textContent = texto;
+  el('fScore').textContent = String(score);
+  el('fEyebrow').textContent = 'Obra fechada \u00B7 sobraram ' + euros(estado.verba) + ' e ' + estado.dias + ' dias';
+  el('fBalanco').innerHTML = DEFEITOS.slice().sort(function(a,b){ return b.peso-a.peso; }).map(function(d){
+    var perdido = d.feito && d.dependeDe && !porId[d.dependeDe].feito;
+    var cls = (d.feito && !perdido) ? 'ok' : 'no';
+    var txt = perdido ? 'feito, mas perdido' : (d.feito ? 'resolvido' : 'ficou por fazer');
+    return '<div class="'+cls+'"><span>'+d.nome+'</span><span>'+txt+'</span></div>';
+  }).join('');
+  el('fim').classList.remove('oculto');
+  el('btOutra').focus();
+}
+
+/* ============ eventos ============ */
+document.addEventListener('keydown', function(e){
+  if(e.code==='Tab') return;
+  teclas[e.code] = true;
+  if(e.code==='KeyE') agir();
+  if(e.code==='Enter' && estado.ativa) fechar();
+  if(['KeyW','KeyA','KeyS','KeyD','Space'].indexOf(e.code)>=0) e.preventDefault();
+});
+document.addEventListener('keyup', function(e){ teclas[e.code] = false; });
+
+rend.domElement.addEventListener('click', function(){
+  if(estado.fechada) return;
+  if(rend.domElement.requestPointerLock) rend.domElement.requestPointerLock();
+});
+document.addEventListener('pointerlockchange', function(){
+  estado.ativa = (document.pointerLockElement === rend.domElement);
+  if(!estado.ativa){
+    teclas = {};
+    if(!estado.fechada){
+      pintarAlvo(null);
+      el('rodape').innerHTML = 'Rato libertado. <b>Clica</b> para voltar a obra';
+    }
+  } else {
+    el('rodape').innerHTML = semMargem()
+      ? 'Recursos esgotados. <b>Enter</b> para fechar a obra'
+      : '<b>WASD</b> andar \u00B7 <b>rato</b> olhar \u00B7 <b>E</b> inspecionar/reparar \u00B7 <b>Enter</b> fechar a obra';
+  }
+});
+document.addEventListener('mousemove', function(e){
+  if(!estado.ativa) return;
+  yaw   -= e.movementX * 0.0022;
+  pitch -= e.movementY * 0.0022;
+  pitch = Math.max(-1.45, Math.min(1.45, pitch));
+});
+window.addEventListener('resize', function(){
+  cam.aspect = window.innerWidth/window.innerHeight;
+  cam.updateProjectionMatrix();
+  rend.setSize(window.innerWidth, window.innerHeight);
+});
+el('btComecar').addEventListener('click', function(){
+  el('intro').classList.add('oculto');
+  if(rend.domElement.requestPointerLock) rend.domElement.requestPointerLock();
+});
+el('btOutra').addEventListener('click', function(){ location.reload(); });
+
+/* ============ loop ============ */
+function passo(){
+  requestAnimationFrame(passo);
+  var dt = Math.min(relogio.getDelta(), 0.05);
+  if(estado.ativa){
+    var v = 3.4 * dt;
+    var fx = -Math.sin(yaw), fz = -Math.cos(yaw);
+    var rx =  Math.cos(yaw), rz = -Math.sin(yaw);
+    var dx = 0, dz = 0;
+    if(teclas.KeyW){ dx += fx; dz += fz; }
+    if(teclas.KeyS){ dx -= fx; dz -= fz; }
+    if(teclas.KeyD){ dx += rx; dz += rz; }
+    if(teclas.KeyA){ dx -= rx; dz -= rz; }
+    var mag = Math.hypot(dx,dz);
+    if(mag > 0){
+      dx = dx/mag*v; dz = dz/mag*v;
+      if(livre(pos.x+dx, pos.z)) pos.x += dx;
+      if(livre(pos.x, pos.z+dz)) pos.z += dz;
+    }
+  }
+  cam.position.copy(pos);
+  cam.rotation.set(pitch, yaw, 0);
+  if(estado.ativa && !estado.fechada){
+    var d = olhandoPara();
+    if(d !== alvoAtual) pintarAlvo(d);
+  }
+  rend.render(cena, cam);
+}
+pintarRecursos(); pintarLista(); passo();
+})();
+</script>
