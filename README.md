@@ -98,6 +98,23 @@ representada: reboco, telha, soalho e azulejo continuam a sair das fotografias d
 obra, como manda o brief (§11: «não inventar um estilo genérico de jogo»).
 Um telhado a verde da marca seria bonito e falso.
 
+### O logótipo
+
+`public/marca/brandmark.png` (o ícone isolado, p. 12) e `public/marca/logo.png`
+(logótipo completo, p. 8) foram extraídos do PDF do manual. Aparecem em dois sítios:
+
+- **T-shirt do voluntário**, no mapa. Só o ícone, e só quando a personagem está
+  virada para o jogador. O manual autoriza o ícone sozinho «em tamanhos muito
+  reduzidos ou em contextos de pouca legibilidade» (p. 12) — que é exactamente
+  o caso a 20 px.
+- **Placa de azulejo na fachada**, ao lado da porta, com o logótipo completo.
+  Aparece quando a fachada é reparada: na obra a placa é o último gesto.
+
+Os dois vêm com **fundo branco**, de propósito — a t-shirt e a placa também são
+brancas, por isso não é preciso recorte com transparência, que estraga o verde
+claro da figura. São versionados: o PDF do manual não está no repositório, por
+isso não há passo de build que os regenere. Um teste garante que não desaparecem.
+
 Há um valor derivado, e só um: `TINTA_SUAVE` (`#4a637a`), o azul escuro clareado
 para texto corrido. Existe para dar hierarquia sem descer abaixo do contraste AA.
 

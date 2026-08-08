@@ -1,6 +1,7 @@
 import type { Aldeia } from "../types";
 import { VirtualJoystick } from "./joystick";
 import { MARCA } from "../brand";
+import { CAMINHO_BRANDMARK, imagemDaMarca } from "../marca-assets";
 import { TILE, solidoEm, tileEm } from "./tiles";
 
 type Dir = "baixo" | "cima" | "esq" | "dir";
@@ -378,31 +379,78 @@ export class MapScene {
     }
   }
 
+  /**
+   * O voluntário, de t-shirt branca com o logótipo do Just a Change.
+   * O logótipo só aparece quando a personagem está virada para o jogador — de
+   * costas ou de perfil não se veria, e fingir que sim estragava a leitura.
+   */
   private desenharPersonagem(ctx: CanvasRenderingContext2D) {
     const [sx, sy] = this.worldPx(this.px, this.py);
     const bob = this.andando ? Math.sin(this.passoFase) * 2 : 0;
+    const passo = this.andando ? Math.sin(this.passoFase) * 2.5 : 0;
+    const topo = sy - 13 + bob;
+    const LARG = 20;
+    const ALT = 21;
+
     // sombra de contacto
     ctx.save();
-    ctx.globalAlpha = 0.22;
-    ctx.fillStyle = "#000";
+    ctx.globalAlpha = 0.2;
+    ctx.fillStyle = MARCA.verdeEscuro;
     ctx.beginPath();
-    ctx.ellipse(sx, sy + 10, 11, 5, 0, 0, Math.PI * 2);
+    ctx.ellipse(sx, sy + 10, 11, 4.5, 0, 0, Math.PI * 2);
     ctx.fill();
     ctx.restore();
-    // corpo — colete do Just a Change
-    ctx.fillStyle = MARCA.laranja;
-    ctx.fillRect(sx - 9, sy - 14 + bob, 18, 20);
+
+    // pernas
+    ctx.fillStyle = "#6b6250";
+    ctx.fillRect(sx - 7, sy + 5, 6, 6 + passo);
+    ctx.fillRect(sx + 1, sy + 5, 6, 6 - passo);
+
+    // t-shirt branca
+    ctx.fillStyle = "#fbfaf6";
+    ctx.fillRect(sx - LARG / 2, topo, LARG, ALT);
+    // mangas, um tom abaixo, para o tronco se destacar
+    ctx.fillStyle = "#e9e6dc";
+    ctx.fillRect(sx - LARG / 2 - 3, topo + 2, 3, 9);
+    ctx.fillRect(sx + LARG / 2, topo + 2, 3, 9);
+    // gola
+    ctx.fillStyle = "#d8d4c6";
+    ctx.fillRect(sx - 4, topo, 8, 2.5);
+
+    // logótipo ao peito
+    if (this.dir === "baixo") {
+      const img = imagemDaMarca(CAMINHO_BRANDMARK);
+      if (img.complete && img.naturalWidth > 0) {
+        const w = 11;
+        const h = (img.naturalHeight / img.naturalWidth) * w;
+        ctx.drawImage(img, sx - w / 2, topo + 4.5, w, h);
+      } else {
+        // enquanto não carrega, uma marca verde no sítio certo
+        ctx.fillStyle = MARCA.verde;
+        ctx.fillRect(sx - 4, topo + 7, 8, 6);
+      }
+    }
+
     // cabeça
     ctx.fillStyle = "#e8c9a0";
     ctx.beginPath();
-    ctx.arc(sx, sy - 18 + bob, 7, 0, Math.PI * 2);
+    ctx.arc(sx, topo - 5, 7, 0, Math.PI * 2);
     ctx.fill();
-    // indicador de direção (frente)
-    ctx.fillStyle = "#00000055";
-    const fx = this.dir === "esq" ? -6 : this.dir === "dir" ? 6 : 0;
-    const fy = this.dir === "cima" ? -3 : 3;
+    // cabelo, do lado oposto ao que se vê a cara
+    ctx.fillStyle = "#4a3a2a";
     ctx.beginPath();
-    ctx.arc(sx + fx, sy - 18 + bob + fy, 2, 0, Math.PI * 2);
+    ctx.arc(sx, topo - 7 + (this.dir === "cima" ? 2 : 0), 7, Math.PI, Math.PI * 2);
     ctx.fill();
+
+    // olhos: só de frente ou de perfil
+    if (this.dir !== "cima") {
+      ctx.fillStyle = "#3a2f26";
+      const dx = this.dir === "esq" ? -3 : this.dir === "dir" ? 3 : 0;
+      const sep = this.dir === "baixo" ? 2.6 : 0;
+      ctx.beginPath();
+      ctx.arc(sx + dx - sep, topo - 4, 1.1, 0, Math.PI * 2);
+      if (sep) ctx.arc(sx + dx + sep, topo - 4, 1.1, 0, Math.PI * 2);
+      ctx.fill();
+    }
   }
 }

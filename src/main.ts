@@ -1,4 +1,5 @@
 import "./style.css";
+import { precarregarMarca } from "./marca-assets";
 import { aldeiaTondela } from "./content/aldeia-tondela";
 import { MapScene } from "./map/MapScene";
 import { BeforeAfter } from "./ui/beforeAfter";
@@ -314,4 +315,5 @@ if (import.meta.env.DEV) {
   };
 }
 
+precarregarMarca();
 boot();

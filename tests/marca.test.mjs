@@ -4,7 +4,7 @@
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readFileSync, existsSync } from "node:fs";
 import { join } from "node:path";
 
 const raiz = new URL("..", import.meta.url).pathname;
@@ -125,6 +125,14 @@ test("o texto da interface cumpre contraste AA", () => {
   for (const [desc, frente, fundo, min] of casos) {
     const r = contraste(frente, fundo);
     assert.ok(r >= min, `${desc}: ${r.toFixed(2)}:1, precisa de ${min}:1`);
+  }
+});
+
+test("os ficheiros do logótipo existem", () => {
+  // Vêm do manual e são versionados: não há passo de build que os regenere,
+  // porque o PDF do manual não está no repositório.
+  for (const f of ["public/marca/brandmark.png", "public/marca/logo.png"]) {
+    assert.ok(existsSync(join(raiz, f)), `falta ${f}`);
   }
 });
 

@@ -4,6 +4,7 @@ import { FirstPersonControls } from "./controls";
 import { HouseHud } from "./hud";
 import { COR } from "./palette";
 import { MARCA } from "../brand";
+import { CAMINHO_LOGO } from "../marca-assets";
 
 // Interior em primeira pessoa, construído em blocos — herdado do protótipo v1.
 // O jogador entra pela rua, percorre a casa e olha para o que está mal.
@@ -202,8 +203,10 @@ export class HouseScene {
     // O tom de baixo é claro de propósito: sem sombras a sério, é ele que
     // impede que o sub-beirado e os tetos fiquem pretos.
     this.scene.add(new THREE.HemisphereLight(0xc3d8ec, 0x9d8b70, 1.05));
-    const sol = new THREE.DirectionalLight(0xfff2dc, 0.9);
-    sol.position.set(-16, 22, 16);
+    // O sol bate de frente para a rua: é ali que estão a fachada e a cobertura,
+    // e é ali que a parede caiada tem de se ler como caiada.
+    const sol = new THREE.DirectionalLight(0xfff6e6, 1.15);
+    sol.position.set(-9, 20, 26);
     this.scene.add(sol);
     for (const [x, z, i] of [
       [3, 3, 0.55],
@@ -536,6 +539,45 @@ export class HouseScene {
     );
     fachadaCaiada.visible = false;
     this.tag("parede-caiada", fachadaCaiada);
+
+    this.construirPlaca(jFrente);
+  }
+
+  /**
+   * Placa de azulejo com o logótipo, ao lado da porta. Aparece com a fachada
+   * caiada — na obra a placa é o último gesto, quando a casa fica pronta.
+   */
+  private construirPlaca(jFrente: number) {
+    const porta = this.colunaDaPorta();
+    // painel de parede imediatamente à esquerda do vão; se não houver, à direita
+    const ehParede = (i: number) => {
+      const c = this.planta[jFrente]?.[i];
+      return c === "W" || c === "N";
+    };
+    const col = ehParede(porta - 1) ? porta - 1 : ehParede(porta + 2) ? porta + 2 : porta - 1;
+
+    const largura = 0.52;
+    const altura = 0.27;
+    const zFace = jFrente + 1.08; // rente à face exterior da fachada
+
+    const textura = this.guardar(new THREE.TextureLoader().load(CAMINHO_LOGO));
+    textura.colorSpace = THREE.SRGBColorSpace;
+    textura.anisotropy = 4;
+
+    const louça = this.mat(0xf6f4ef);
+    const frente = this.guardar(
+      new THREE.MeshLambertMaterial({ map: textura, color: 0xffffff }),
+    );
+    // ordem das faces de um Box: +x, -x, +y, -y, +z, -z. A frente é a +z.
+    const materiais = [louça, louça, louça, louça, frente, louça];
+
+    const placa = new THREE.Mesh(
+      this.guardar(new THREE.BoxGeometry(largura, altura, 0.025)),
+      materiais,
+    );
+    placa.position.set(col + 0.5, 1.62, zFace);
+    placa.visible = false;
+    this.tag("parede-caiada", placa);
   }
 
   /** Como `instanciar`, mas sem adicionar à cena (para agrupar). */
