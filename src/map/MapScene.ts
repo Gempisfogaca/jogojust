@@ -417,18 +417,18 @@ export class MapScene {
     ctx.fillStyle = "#d8d4c6";
     ctx.fillRect(sx - 4, topo, 8, 2.5);
 
-    // logótipo ao peito
-    if (this.dir === "baixo") {
-      const img = imagemDaMarca(CAMINHO_BRANDMARK);
-      if (img.complete && img.naturalWidth > 0) {
-        const w = 11;
-        const h = (img.naturalHeight / img.naturalWidth) * w;
-        ctx.drawImage(img, sx - w / 2, topo + 4.5, w, h);
-      } else {
-        // enquanto não carrega, uma marca verde no sítio certo
-        ctx.fillStyle = MARCA.verde;
-        ctx.fillRect(sx - 4, topo + 7, 8, 6);
-      }
+    // Logótipo ao peito, visível em qualquer direção. Não é o que aconteceria
+    // numa t-shirt a sério, mas a marca tem de se ler sempre — é ela que diz
+    // de quem é o voluntário.
+    const img = imagemDaMarca(CAMINHO_BRANDMARK);
+    if (img.complete && img.naturalWidth > 0) {
+      const w = 11;
+      const h = (img.naturalHeight / img.naturalWidth) * w;
+      ctx.drawImage(img, sx - w / 2, topo + 4.5, w, h);
+    } else {
+      // enquanto não carrega, uma marca verde no sítio certo
+      ctx.fillStyle = MARCA.verde;
+      ctx.fillRect(sx - 4, topo + 7, 8, 6);
     }
 
     // cabeça
